@@ -1,0 +1,33 @@
+from backend.models.schemas import (
+    BugType,
+    CIRunRecord,
+    ClassifiedBug,
+    FixRecord,
+    FixStatus,
+    PatchResult,
+    PipelinePhase,
+    RepoMetadata,
+    ResultsPayload,
+    RunAgentRequest,
+    RunAgentResponse,
+    RunStatus,
+    StatusResponse,
+    TestFailure,
+)
+
+__all__ = [
+    "BugType",
+    "CIRunRecord",
+    "ClassifiedBug",
+    "FixRecord",
+    "FixStatus",
+    "PatchResult",
+    "PipelinePhase",
+    "RepoMetadata",
+    "ResultsPayload",
+    "RunAgentRequest",
+    "RunAgentResponse",
+    "RunStatus",
+    "StatusResponse",
+    "TestFailure",
+]

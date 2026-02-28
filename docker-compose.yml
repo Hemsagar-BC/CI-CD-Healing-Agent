@@ -1,0 +1,70 @@
+# ─── CI/CD Healing Agent — Full-Stack Docker Compose ───────
+#
+# Usage:
+#   docker-compose up --build          # start everything
+#   docker-compose up --build backend  # backend only
+#   docker-compose down -v             # tear down + remove volumes
+#
+# The sandbox image is built as a dependency but does NOT run as
+# a long-lived service — it is launched on-demand by the backend
+# via the Docker SDK (sibling container pattern).
+# ───────────────────────────────────────────────────────────────
+
+version: "3.9"
+
+services:
+  # ── Backend API ──────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: cicd-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      # Mount Docker socket so the backend can spin up sandbox containers
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Persist results between restarts
+      - results-data:/app/results
+      # Persist cloned repos (scratch space)
+      - repos-data:/app/tmp/repos
+    depends_on:
+      sandbox:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ── Frontend (React + Vite) ─────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cicd-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # ── Sandbox image builder ───────────────────────────────
+  # This service only BUILDS the sandbox image and exits.
+  # The actual sandbox containers are created on-demand by
+  # the backend via the Docker SDK.
+  sandbox:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.sandbox
+    image: cicd-sandbox:latest
+    container_name: cicd-sandbox-builder
+    entrypoint: ["echo", "Sandbox image built successfully"]
+
+volumes:
+  results-data:
+  repos-data:

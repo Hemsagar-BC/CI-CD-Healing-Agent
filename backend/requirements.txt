@@ -1,0 +1,26 @@
+# ── Core Framework ──────────────────────────────────────
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+
+# ── LangGraph / LangChain ──────────────────────────────
+langgraph==0.2.60
+langchain-core==0.3.28
+langchain-google-genai==2.0.8
+
+# ── Git Operations ─────────────────────────────────────
+gitpython==3.1.43
+PyGithub==2.5.0
+
+# ── Docker Sandbox ─────────────────────────────────────
+docker==7.1.0
+
+# ── Utilities ──────────────────────────────────────────
+python-dotenv==1.0.1
+httpx==0.28.1
+typing_extensions>=4.12
+
+# ── Dev / Testing ──────────────────────────────────────
+pytest==8.3.4
+pytest-asyncio==0.24.0

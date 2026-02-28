@@ -1,0 +1,18 @@
+# ─── Sandbox image for running tests in isolation ─────────
+# This is the default image used by SandboxExecutor (PRD §11).
+FROM python:3.12-slim
+
+LABEL purpose="cicd-sandbox"
+
+# Common test tooling
+RUN pip install --no-cache-dir \
+    pytest \
+    flake8 \
+    mypy \
+    black
+
+WORKDIR /workspace
+
+# Container runs unprivileged
+RUN useradd -m sandbox
+USER sandbox
